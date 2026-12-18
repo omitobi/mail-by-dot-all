@@ -1,0 +1,22 @@
+{
+  "name": "gmail-smtp-for-dot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gmail SMTP sending for local agents and MCP clients",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node src/setup.js",
+    "verify": "node --env-file=.env src/cli.js verify",
+    "send": "node --env-file=.env src/cli.js send",
+    "mcp": "node --env-file=.env src/mcp.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "nodemailer": "10.6.7",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "to": "recipient@example.com",
+  "subject": "Hello",
+  "text": "This is an example message. Replace the recipient and content before sending."
+}
