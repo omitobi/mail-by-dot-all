@@ -52,3 +52,25 @@ test('owner can discover tools and submit an email once using a fake mailer', as
   assert.match(await response.text(), /accepted/);
   assert.deepEqual(calls, [message]);
 });
+
+test('one hosted endpoint isolates read-only, send-only and combined grants', async () => {
+  const calls = [];
+  const handle = remote(env, publicKey, () => { calls.push('send'); }, async (op, input) => {
+    calls.push([op, input.unread]);
+    return { messages: [] };
+  });
+  const read = await sign({ scope: 'gmail:read' });
+  const send = await sign();
+  const both = await sign({ scope: 'gmail:send gmail:read' });
+  const search = token => call(token, 'tools/call', {name:'gmail_search_emails', arguments:{unread:true}});
+  const tools = async token => (await handle(call(token, 'tools/list', {}))).text();
+  assert.match(await tools(both), /gmail_send_email/);
+  assert.match(await tools(both), /gmail_search_emails/);
+  assert.doesNotMatch(await tools(read), /gmail_send_email/);
+  assert.doesNotMatch(await tools(send), /gmail_search_emails/);
+  await (await handle(call(read))).text();
+  await (await handle(search(send))).text();
+  assert.deepEqual(calls, []);
+  assert.match(await (await handle(search(read))).text(), /messages/);
+  assert.deepEqual(calls, [['search',true]]);
+});

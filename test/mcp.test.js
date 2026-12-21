@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-test('MCP handshake, tool discovery, validation, and safe missing-config response', { timeout: 10_000 }, async t => {
+for (const readOnly of [true, false]) test('MCP tool discovery and validation, read-only=' + readOnly, { timeout: 10_000 }, async t => {
   // Deliberately pass no inherited environment and no --env-file; no Gmail connection can be made.
-  const child = spawn(process.execPath, ['src/mcp.js'], { env: {}, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['src/mcp.js', ...(readOnly ? ['--read-only'] : [])], { env: {}, stdio: ['pipe', 'pipe', 'pipe'] });
   const lines = createInterface({ input: child.stdout });
   const waiting = new Map();
   let stderr = '';
@@ -28,7 +28,16 @@ test('MCP handshake, tool discovery, validation, and safe missing-config respons
   assert.equal(init.result.serverInfo.name, 'gmail-smtp');
   child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
   const list = await request('tools/list', {});
-  assert.deepEqual(list.result.tools.map(tool => tool.name).sort(), ['gmail_send_email', 'gmail_verify_connection']);
+  assert.deepEqual(list.result.tools.map(tool => tool.name).sort(), [
+    'gmail_list_folders', 'gmail_read_email', 'gmail_search_emails',
+    ...(readOnly ? [] : ['gmail_send_email', 'gmail_verify_connection']),
+  ]);
+  for (const tool of list.result.tools.filter(tool => tool.name !== 'gmail_send_email')) {
+    assert.equal(tool.annotations.readOnlyHint, true);
+  }
+  const search = await request('tools/call', {name: 'gmail_search_emails', arguments: {unread:true}});
+  assert.equal(JSON.parse(search.result.content[0].text).error.code, 'CONFIG_REQUIRED');
+  if (readOnly) return;
   const send = list.result.tools.find(tool => tool.name === 'gmail_send_email');
   assert.equal(send.annotations.idempotentHint, false);
   assert.equal(send.inputSchema.additionalProperties, false);

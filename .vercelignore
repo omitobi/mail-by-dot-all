@@ -9,5 +9,6 @@
 !src/remote.js
 !src/tools.js
 !src/mailer.js
+!src/imap.js
 .env*
 **/.env*

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Gmail SMTP sending for local agents and MCP clients",
+  "description": "Read-only Gmail IMAP access and SMTP sending for local agents and MCP clients",
   "engines": {
     "node": ">=22"
   },
@@ -11,13 +11,18 @@
     "setup": "node src/setup.js",
     "verify": "node --env-file=.env src/cli.js verify",
     "send": "node --env-file=.env src/cli.js send",
+    "search": "node --env-file=.env src/cli.js search",
+    "read": "node --env-file=.env src/cli.js read",
+    "folders": "node --env-file=.env src/cli.js folders",
     "mcp": "node --env-file=.env src/mcp.js",
     "test": "node --test"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "2.1.3",
     "@modelcontextprotocol/server": "2.6.0",
+    "imapflow": "2.15.1",
     "jose": "6.3.1",
+    "html-to-text": "10.0.1",
     "nodemailer": "10.6.7",
     "zod": "4.6.7"
   }
