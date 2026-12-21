@@ -7,3 +7,11 @@ node_modules/
 .DS_Store
 .idea
 .vscode
+*.csv
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json

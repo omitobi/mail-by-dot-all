@@ -8,10 +8,10 @@ No OpenAI API key or Google Cloud project is needed for SMTP.
 
 1. Enable Google 2-Step Verification and generate an [app password](https://myaccount.google.com/apppasswords).
    Some managed accounts and Advanced Protection accounts do not offer app passwords.
-2. In your own terminal, run:
+2. Open a terminal in the cloned repository and run the following commands.
 
    ```sh
-   cd '/path/to/repository'
+   npm ci
    npm run setup
    npm run verify
    ```
@@ -19,11 +19,9 @@ No OpenAI API key or Google Cloud project is needed for SMTP.
 Setup asks for your Gmail address, optional sender name, and app password. Password
 entry is hidden. It creates `.env` with owner-only permissions and never reads or
 overwrites an existing configuration. Do not enter credentials in chat.
-Dependencies are already installed in this checkout; use `npm ci` after cloning.
 
 `verify` checks SMTP authentication without sending email. It does not prove that
-a particular message will be accepted or delivered. Credentials have not been
-configured or verified as part of creating this app.
+a particular message will be accepted or delivered.
 
 The app uses `smtp.gmail.com:465` with TLS. To use STARTTLS, privately set
 `GMAIL_SMTP_PORT=587` in `.env`. The sender address is always `GMAIL_USER`.
@@ -31,11 +29,12 @@ To update credentials, edit `.env` privately. `.env.example` contains placeholde
 
 ## Use with your OpenAI dot
 
-Connect this Mac through your dot's profile under **Computers**, then enable
-access. Keep the computer online and the ChatGPT desktop app open. Ask your dot:
+Connect your computer through your dot's profile under **Computers**, then enable
+access. Keep the computer online and the ChatGPT desktop app open. Replace
+`/path/to/repository` with the absolute path to your checkout in this prompt.
 
 > Use the Node.js Gmail SMTP app at /path/to/repository on my
-> connected Mac. Read AGENTS.md and README.md, but never read .env or other
+> connected computer. Read AGENTS.md and README.md, but never read .env or other
 > sensitive files. Run its verify command to check authentication. When I ask you
 > to send an email, supply the message JSON to its send command through stdin.
 
@@ -78,7 +77,7 @@ acceptance, do not resend to recipients who were already accepted.
 
 ## Hosted MCP on Vercel
 
-This optional setup runs independently of your Mac. It requires a Vercel
+This optional setup runs independently of your computer. It requires a Vercel
 account, an OAuth provider, and permission to add and use a custom MCP plugin
 with write actions in ChatGPT. Check [Plugins](https://chatgpt.com/plugins)
 for **+ → Add custom MCP server** first. Confirm the plugin can be enabled in
@@ -131,8 +130,9 @@ and SMTP and cannot establish that the live services are connected.
 ## Optional local MCP integration
 
 For a client supporting local stdio MCP servers, register the following entry
-(adjust paths if moved; use an absolute Node executable path if the client cannot
-find `node`). This is not a hosted HTTP endpoint or a Dot-specific import format.
+after replacing both instances of `/path/to/repository` with the absolute path
+to your checkout. Use an absolute Node executable path if the client cannot
+find `node`.
 
 ```json
 {
