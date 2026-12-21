@@ -1,0 +1,13 @@
+*
+!package.json
+!package-lock.json
+!vercel.json
+!api/
+!api/mcp.js
+!api/metadata.js
+!src/
+!src/remote.js
+!src/tools.js
+!src/mailer.js
+.env*
+**/.env*

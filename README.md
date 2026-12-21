@@ -76,7 +76,59 @@ accepts a message. Acceptance does not prove inbox delivery or reading. Do not
 automatically retry: a connection loss can leave delivery uncertain. For partial
 acceptance, do not resend to recipients who were already accepted.
 
-## Optional MCP integration
+## Hosted MCP on Vercel
+
+This optional setup runs independently of your Mac. It requires a Vercel
+account, an OAuth provider, and permission to add and use a custom MCP plugin
+with write actions in ChatGPT. Check [Plugins](https://chatgpt.com/plugins)
+for **+ → Add custom MCP server** first. Confirm the plugin can be enabled in
+your Dot. The [Vercel Hobby plan](https://vercel.com/pricing) is for personal,
+non-commercial projects. For cloud email without custom hosting, the built-in
+Gmail plugin also supports sending where enabled.
+
+1. Deploy this directory as a Node.js project on Vercel using the Other preset
+   and Node.js 24. With Vercel CLI, sign in and run `vercel --prod` here.
+   The production URL must be stable. A first deployment returns HTTP 503
+   until the OAuth settings are present. Keep the local .env private.
+2. In a dedicated Auth0 tenant create a custom API with RS256 signing. Set
+   the API identifier to the exact production URL plus `/mcp`, for example
+   `https://your-project.vercel.app/mcp`. Add the permission `gmail:send`.
+   Enable the [Resource Parameter Compatibility Profile](https://support.auth0.com/center/s/article/mcp-audience-error-with-auth0)
+   and configure MCP client registration with authorization code and S256 PKCE.
+   For dynamic registration, enable OIDC Dynamic Application Registration
+   and allow third-party clients to request the API permission with user consent.
+   Allow offline access and request `offline_access` if refresh tokens are needed.
+   Create your own login and copy its exact user ID from User Management.
+3. Configure these production variables privately in Vercel, then redeploy.
+   Use Sensitive storage for the password. Never put it in a URL or Git.
+
+   | Variable | Value |
+   | --- | --- |
+   | MCP_ORIGIN | Stable HTTPS production origin without a path |
+   | OAUTH_ISSUER | Auth0 tenant URL including the trailing slash |
+   | OAUTH_OWNER_SUB | Exact Auth0 user ID allowed to use the mailer |
+   | GMAIL_USER | Full sender address |
+   | GMAIL_APP_PASSWORD | Google app password for this deployment |
+   | GMAIL_FROM_NAME | Optional sender name |
+
+4. Confirm the production URL plus `/.well-known/oauth-protected-resource/mcp`
+   returns the intended resource and issuer. An unauthenticated request to
+   `/mcp` should return 401 with a Bearer challenge. The production route must
+   be reachable by ChatGPT without a Vercel login. Keep application OAuth enabled.
+5. In ChatGPT Plugins add the production `/mcp` URL with **OAuth**. Follow
+   [OpenAI's connection guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+   and sign in with the designated Auth0 user. Install the plugin. Ask Dot
+   to run only `gmail_verify_connection` from that plugin on its cloud computer.
+   Verify that the send tool is visible before relying on it.
+
+The server validates the issuer, signature, expiration, audience, owner, and
+scope on each MCP request. Anyone with a valid owner token and send scope can
+send mail. Disable the deployment or revoke its app password to stop sending.
+The local and hosted configurations are independent. Hosting requires a copy
+of the Gmail credentials stored at the provider. Local tests simulate OAuth
+and SMTP and cannot establish that the live services are connected.
+
+## Optional local MCP integration
 
 For a client supporting local stdio MCP servers, register the following entry
 (adjust paths if moved; use an absolute Node executable path if the client cannot
